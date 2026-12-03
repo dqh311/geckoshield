@@ -4,37 +4,66 @@ import { GeckoShieldApp } from "@/components/GeckoShieldApp";
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-[#090d16] text-gray-100">
-      <header className="border-b border-gray-800/80 bg-[#090d16]/95">
-        <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="flex items-center gap-3">
+    <div className="min-h-screen bg-[#F7F7F4] text-[#0F1412]">
+      <header className="sticky top-0 z-30 border-b border-[#DFDFD8] bg-[#F7F7F4]">
+        <div className="mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-4 px-5 py-3 sm:px-8">
+          <a
+            href="#token-scanner"
+            className="inline-flex min-h-[44px] items-center gap-3 text-[#0F1412] transition-opacity hover:opacity-80"
+          >
             <img
               src="/icon.svg"
-              alt="GeckoShield logo"
-              className="h-10 w-10 rounded-xl"
+              alt="GeckoShield mark"
+              className="h-8 w-8 rounded-lg"
             />
-            <div>
-              <h1 className="text-xl font-extrabold tracking-tight text-white">
-                GeckoShield
-              </h1>
-              <p className="text-xs text-gray-400">
-                Pre-Swap Token Safety Shield &amp; Wallet X-Ray for Solana
-              </p>
-            </div>
-          </div>
+            <span className="text-base font-bold tracking-[-0.02em]">
+              GeckoShield
+            </span>
+          </a>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="rounded-lg border border-gray-800 bg-gray-900/80 px-3 py-1.5 text-gray-300">
-              Mainnet-Beta Live Checks
-            </span>
-            <span className="rounded-lg border border-[#8dc63f]/30 bg-[#8dc63f]/10 px-3 py-1.5 font-medium text-[#8dc63f]">
-              Solana Blink Ready
-            </span>
-          </div>
+          <nav
+            aria-label="Primary navigation"
+            className="flex flex-wrap items-center gap-1 sm:gap-2"
+          >
+            <a
+              href="#token-scanner"
+              className="inline-flex min-h-[44px] items-center rounded-md px-3 text-sm font-medium text-[#525B57] transition-colors hover:bg-[#EFEFEA] hover:text-[#0F1412]"
+            >
+              Token Check
+            </a>
+            <a
+              href="#wallet-xray"
+              className="inline-flex min-h-[44px] items-center rounded-md px-3 text-sm font-medium text-[#525B57] transition-colors hover:bg-[#EFEFEA] hover:text-[#0F1412]"
+            >
+              Wallet X-Ray
+            </a>
+            <a
+              href="#solana-blink"
+              className="inline-flex min-h-[44px] items-center rounded-md px-3 text-sm font-medium text-[#525B57] transition-colors hover:bg-[#EFEFEA] hover:text-[#0F1412]"
+            >
+              Solana Blink
+            </a>
+            <span
+              aria-hidden="true"
+              className="mx-1 hidden h-4 w-px bg-[#DFDFD8] md:inline-block"
+            />
+            <a
+              href="https://www.coingecko.com/en/api"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden min-h-[44px] items-center gap-2 rounded-md px-3 text-xs font-medium text-[#525B57] transition-colors hover:text-[#15803D] md:inline-flex"
+            >
+              <span
+                className="inline-block h-2 w-2 rounded-full bg-[#15803D]"
+                aria-hidden="true"
+              />
+              Data by CoinGecko
+            </a>
+          </nav>
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+      <main id="main-content">
         <GeckoShieldApp />
       </main>
 

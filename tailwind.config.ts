@@ -8,15 +8,24 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["var(--font-sans)", "system-ui", "-apple-system", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
+      },
       colors: {
-        shield: {
-          bg: "#090d16",
-          surface: "#111827",
-          border: "#1f2937",
-          gecko: "#8dc63f",
-          safe: "#10b981",
-          caution: "#f59e0b",
-          danger: "#ef4444",
+        editorial: {
+          paper: "#F7F7F4",
+          surface: "#FFFFFF",
+          stone: "#EFEFEA",
+          ink: "#0F1412",
+          secondary: "#525B57",
+          muted: "#6B7570",
+          hairline: "#DFDFD8",
+          forest: "#15803D",
+          "forest-hover": "#166534",
+          safe: "#15803D",
+          caution: "#B45309",
+          danger: "#B91C1C",
         },
       },
     },

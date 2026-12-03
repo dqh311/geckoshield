@@ -111,11 +111,14 @@ src/
 
 ## Screenshots
 
-1. **Pre-Swap Safety Shield (`SAFE` — BONK live mainnet check & CoinGecko pool depth):**
+1. **Pre-Swap Safety Shield Hero & 4-Gate Telemetry:**
+   ![GeckoShield Hero](public/screenshots/04-hero-overview.png)
+
+2. **Pre-Swap Safety Shield (`SAFE` — BONK live mainnet check & CoinGecko pool depth):**
    ![GeckoShield BONK Safe Scan](public/screenshots/01-bonk-scan.png)
 
-2. **Plain-English Authority Risk Warning (`DANGER` — USDC Mint & Freeze Authority check):**
+3. **Plain-English Authority Risk Warning (`DANGER` — USDC Mint & Freeze Authority check):**
    ![GeckoShield USDC Authority Warning](public/screenshots/02-usdc-warning.png)
 
-3. **Wallet X-Ray (Live SPL Token Holdings priced via CoinGecko + one-click Shield Check):**
+4. **Wallet X-Ray (Live SPL Token Holdings priced via CoinGecko + one-click Shield Check):**
    ![GeckoShield Wallet X-Ray](public/screenshots/03-wallet-xray.png)

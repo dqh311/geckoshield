@@ -3,27 +3,70 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background-color: #090d16;
-  color: #f3f4f6;
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: #F7F7F4;
+  color: #0F1412;
 }
 
-/* Keep wallet adapter button cleanly aligned with consumer UI */
+*:focus-visible {
+  outline: 2px solid #15803D;
+  outline-offset: 2px;
+}
+
+@keyframes gsEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.gs-enter {
+  animation: gsEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .gs-enter {
+    animation: none !important;
+  }
+  .animate-pulse {
+    animation: none !important;
+  }
+}
+
+/* Match Solana Wallet Adapter trigger to the editorial solid-ink button system */
 .wallet-adapter-button-trigger {
-  background-color: #8dc63f !important;
-  color: #090d16 !important;
-  font-weight: 700 !important;
-  border-radius: 0.75rem !important;
-  height: 42px !important;
+  background-color: #0F1412 !important;
+  color: #FFFFFF !important;
+  font-family: var(--font-sans), system-ui, sans-serif !important;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+  min-height: 44px !important;
+  height: 44px !important;
   padding: 0 18px !important;
   font-size: 0.875rem !important;
+  line-height: 1 !important;
+  border: 1px solid #0F1412 !important;
+  transition: background-color 0.15s ease, transform 0.1s ease !important;
 }
 
 .wallet-adapter-button-trigger:hover {
-  background-color: #9ed453 !important;
+  background-color: #1E2723 !important;
+}
+
+.wallet-adapter-button-trigger:active {
+  transform: translateY(1px);
 }

@@ -38,6 +38,8 @@ interface WalletShieldProps {
   onSelectTokenForScan: (mint: string) => void;
 }
 
+const DEMO_WALLET_ADDRESS = "51yZyDSnec4xnUv7XLRVYcDyV4x3wUtzrDcRaYbmQU5j";
+
 function formatPriceUsd(value: number | null): string {
   if (value === null || !Number.isFinite(value)) return "Unavailable";
   if (value === 0) return "$0.00";
@@ -136,157 +138,203 @@ export function WalletShield({ onSelectTokenForScan }: WalletShieldProps) {
   };
 
   return (
-    <section className="rounded-2xl border border-gray-800 bg-[#111827]/90 p-5 shadow-xl sm:p-7">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
-            Wallet X-Ray
-          </span>
-          <h2 className="mt-2 text-xl font-bold text-white">
-            Inspect Tokens Already In a Wallet
-          </h2>
-          <p className="mt-1 text-sm text-gray-400">
-            Connect any browser wallet or paste a public wallet address to list SPL &amp; Token-2022 holdings and run a one-click Shield Check.
-          </p>
-        </div>
-
-        <div className="shrink-0">
-          {mounted ? (
-            <WalletMultiButton />
-          ) : (
-            <div className="h-[42px] w-40 rounded-xl bg-gray-800" />
-          )}
-        </div>
-      </div>
-
-      <form
-        onSubmit={handleSubmit}
-        className="mt-5 flex flex-col gap-3 sm:flex-row"
-      >
-        <label htmlFor="wallet-address-input" className="sr-only">
-          Solana Wallet Address
-        </label>
-        <input
-          id="wallet-address-input"
-          type="text"
-          value={manualAddress}
-          onChange={(e) => setManualAddress(e.target.value)}
-          placeholder="Or paste any Solana wallet address (read-only)..."
-          className="flex-1 rounded-xl border border-gray-700 bg-[#090d16] px-4 py-3 text-sm text-white placeholder-gray-500 outline-none transition focus:border-[#8dc63f]"
-          spellCheck={false}
-          autoComplete="off"
-        />
-        <button
-          type="submit"
-          disabled={loading}
-          className="inline-flex items-center justify-center rounded-xl border border-gray-700 bg-gray-900 px-5 py-3 text-sm font-semibold text-white transition hover:border-[#8dc63f] hover:text-[#8dc63f] disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {loading ? "Scanning Wallet..." : "Scan Wallet"}
-        </button>
-      </form>
-
-      {errorMsg && (
-        <div
-          role="alert"
-          className="mt-4 rounded-xl border border-red-500/40 bg-red-950/30 p-4 text-sm text-red-200"
-        >
-          <p className="font-semibold text-red-100">
-            {errorCode === "RATE_LIMITED"
-              ? "Rate Limit Reached"
-              : errorCode === "UPSTREAM_TIMEOUT"
-                ? "Wallet Scan Timed Out (8s Limit)"
-                : "Wallet Check Error"}
-          </p>
-          <p className="mt-1">{errorMsg}</p>
-          {retryCountdown > 0 && (
-            <p className="mt-1 text-xs font-medium text-amber-300">
-              Suggested wait: {retryCountdown}s remaining
+    <section
+      id="wallet-xray"
+      className="border-y border-[#DFDFD8] bg-[#EFEFEA] py-16"
+      aria-labelledby="wallet-xray-heading"
+    >
+      <div className="mx-auto max-w-[1160px] px-5 sm:px-8">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#15803D]">
+              Wallet X-Ray
             </p>
-          )}
-        </div>
-      )}
-
-      {walletData && walletData.empty && (
-        <div className="mt-5 rounded-xl border border-gray-800 bg-[#090d16]/70 p-5 text-center">
-          <p className="text-sm font-semibold text-white">
-            No SPL tokens were found in this wallet.
-          </p>
-          <p className="mt-1 text-xs text-gray-400">
-            Checked both SPL Token and Token-2022 accounts for{" "}
-            <span className="font-mono text-gray-300">
-              {walletData.address}
-            </span>
-            . Zero non-empty token balances exist.
-          </p>
-        </div>
-      )}
-
-      {walletData && !walletData.empty && (
-        <div className="mt-5 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-400">
-            <span>
-              Found <strong className="text-white">{walletData.totalAccounts}</strong>{" "}
-              token holding{walletData.totalAccounts === 1 ? "" : "s"}
-            </span>
-            <a
-              href={walletData.attribution.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-[#8dc63f] hover:underline"
+            <h2
+              id="wallet-xray-heading"
+              className="mt-2 text-2xl font-bold tracking-[-0.02em] text-[#0F1412] sm:text-3xl"
             >
-              {walletData.attribution.text}
-            </a>
+              Inspect every token inside a Solana wallet.
+            </h2>
+            <p className="mt-2 max-w-[58ch] text-sm leading-relaxed text-[#525B57]">
+              Connect any browser wallet or paste a public wallet address to list SPL and Token-2022 balances priced via CoinGecko, then run a one-click safety check.
+            </p>
           </div>
 
-          <div className="divide-y divide-gray-800/80 overflow-hidden rounded-xl border border-gray-800 bg-[#090d16]/80">
-            {walletData.tokens.map((token) => (
-              <div
-                key={token.mint}
-                className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center"
-              >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs text-gray-200 break-all">
-                      {token.mint}
-                    </span>
-                    <span className="rounded bg-gray-800 px-2 py-0.5 text-[11px] text-gray-300">
-                      {token.program}
-                    </span>
-                  </div>
-                  <div className="mt-1.5 flex flex-wrap gap-4 text-xs text-gray-400">
-                    <span>
-                      Balance:{" "}
-                      <strong className="text-gray-200">
-                        {token.balanceFormatted}
-                      </strong>
-                    </span>
-                    <span>
-                      Price:{" "}
-                      <strong className="text-gray-200">
-                        {formatPriceUsd(token.priceUsd)}
-                      </strong>
-                    </span>
-                    <span>
-                      Value:{" "}
-                      <strong className="text-gray-200">
-                        {formatValueUsd(token.valueUsd)}
-                      </strong>
-                    </span>
-                  </div>
-                </div>
+          <div className="shrink-0">
+            {mounted ? (
+              <WalletMultiButton />
+            ) : (
+              <div className="h-[44px] w-40 rounded-lg bg-[#DFDFD8]" />
+            )}
+          </div>
+        </div>
 
-                <button
-                  type="button"
-                  onClick={() => onSelectTokenForScan(token.mint)}
-                  className="shrink-0 rounded-lg bg-[#8dc63f]/15 px-3.5 py-2 text-xs font-semibold text-[#8dc63f] transition hover:bg-[#8dc63f] hover:text-[#090d16]"
-                >
-                  Shield Check
-                </button>
-              </div>
+        <form
+          onSubmit={handleSubmit}
+          className="mt-7 flex flex-col gap-3 sm:flex-row"
+        >
+          <label htmlFor="wallet-address-input" className="sr-only">
+            Solana Wallet Address
+          </label>
+          <input
+            id="wallet-address-input"
+            type="text"
+            value={manualAddress}
+            onChange={(e) => setManualAddress(e.target.value)}
+            placeholder="Or paste any public Solana wallet address (read-only)..."
+            className="min-h-[48px] flex-1 rounded-lg border border-[#DFDFD8] bg-white px-4 font-mono text-sm text-[#0F1412] placeholder-[#6B7570] transition-colors focus:border-[#15803D] focus:outline-none"
+            spellCheck={false}
+            autoComplete="off"
+          />
+          <button
+            type="submit"
+            disabled={loading}
+            className="inline-flex min-h-[48px] shrink-0 items-center justify-center rounded-lg border border-[#0F1412] bg-white px-6 text-sm font-semibold text-[#0F1412] transition-colors hover:bg-[#0F1412] hover:text-white active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {loading ? "Inspecting..." : "Scan Wallet"}
+          </button>
+        </form>
+
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[#525B57]">
+          <span className="text-[#6B7570]">Sample read-only wallet:</span>
+          <button
+            type="button"
+            onClick={() => {
+              setManualAddress(DEMO_WALLET_ADDRESS);
+              void inspectWallet(DEMO_WALLET_ADDRESS);
+            }}
+            className="inline-flex min-h-[44px] items-center rounded-md border border-[#DFDFD8] bg-white px-3 font-mono text-xs font-medium text-[#0F1412] transition-colors hover:border-[#0F1412]"
+          >
+            Inspect live mainnet wallet (51yZy...QU5j)
+          </button>
+        </div>
+
+        {loading && (
+          <div
+            className="mt-6 space-y-2 rounded-lg border border-[#DFDFD8] bg-white p-5"
+            aria-busy="true"
+            aria-label="Loading wallet holdings"
+          >
+            {[0, 1, 2].map((row) => (
+              <div
+                key={row}
+                className="h-12 animate-pulse rounded bg-[#EFEFEA]"
+              />
             ))}
           </div>
-        </div>
-      )}
+        )}
+
+        {!loading && errorMsg && (
+          <div
+            role="alert"
+            className="mt-6 rounded-lg border border-[#FECACA] border-l-4 border-l-[#B91C1C] bg-white p-5 text-sm"
+          >
+            <p className="font-bold text-[#B91C1C]">
+              {errorCode === "RATE_LIMITED"
+                ? "Rate Limit Reached"
+                : errorCode === "UPSTREAM_TIMEOUT"
+                  ? "Wallet Scan Timed Out (8s Limit)"
+                  : "Wallet Check Error"}
+            </p>
+            <p className="mt-1 text-[#525B57]">{errorMsg}</p>
+            {retryCountdown > 0 && (
+              <p className="mt-1 font-mono text-xs font-medium text-[#B45309]">
+                Suggested wait: {retryCountdown}s remaining
+              </p>
+            )}
+          </div>
+        )}
+
+        {!loading && walletData && walletData.empty && (
+          <div className="mt-6 rounded-lg border border-[#DFDFD8] bg-white p-6 text-center">
+            <p className="text-sm font-semibold text-[#0F1412]">
+              No SPL tokens were found in this wallet.
+            </p>
+            <p className="mt-1 text-xs text-[#525B57]">
+              Checked both SPL Token and Token-2022 accounts for{" "}
+              <span className="font-mono text-[#0F1412]">
+                {walletData.address}
+              </span>
+              . Zero non-empty token balances exist.
+            </p>
+          </div>
+        )}
+
+        {!loading && walletData && !walletData.empty && (
+          <div className="mt-6 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#525B57]">
+              <span>
+                Found{" "}
+                <strong className="font-mono text-[#0F1412]">
+                  {walletData.totalAccounts}
+                </strong>{" "}
+                token holding{walletData.totalAccounts === 1 ? "" : "s"}
+              </span>
+              <a
+                href={walletData.attribution.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#15803D] hover:underline"
+              >
+                {walletData.attribution.text}
+              </a>
+            </div>
+
+            <div className="divide-y divide-[#DFDFD8] overflow-hidden rounded-lg border border-[#DFDFD8] bg-white">
+              {walletData.tokens.slice(0, 12).map((token) => (
+                <div
+                  key={token.mint}
+                  className="flex flex-col justify-between gap-3 p-4 transition-colors hover:bg-[#F7F7F4] sm:flex-row sm:items-center"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="break-all font-mono text-xs font-medium text-[#0F1412]">
+                        {token.mint}
+                      </span>
+                      <span className="rounded border border-[#DFDFD8] bg-[#F7F7F4] px-2 py-0.5 font-mono text-[11px] text-[#525B57]">
+                        {token.program}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap gap-5 text-xs text-[#525B57]">
+                      <span>
+                        Balance:{" "}
+                        <strong className="font-mono tabular-nums text-[#0F1412]">
+                          {token.balanceFormatted}
+                        </strong>
+                      </span>
+                      <span>
+                        Price:{" "}
+                        <strong className="font-mono tabular-nums text-[#0F1412]">
+                          {formatPriceUsd(token.priceUsd)}
+                        </strong>
+                      </span>
+                      <span>
+                        Value:{" "}
+                        <strong className="font-mono tabular-nums text-[#0F1412]">
+                          {formatValueUsd(token.valueUsd)}
+                        </strong>
+                      </span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onSelectTokenForScan(token.mint)}
+                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-md border border-[#DFDFD8] bg-[#F7F7F4] px-4 text-xs font-semibold text-[#0F1412] transition-colors hover:border-[#0F1412] hover:bg-[#0F1412] hover:text-white active:translate-y-px"
+                  >
+                    Shield Check →
+                  </button>
+                </div>
+              ))}
+              {walletData.tokens.length > 12 && (
+                <div className="bg-[#F7F7F4] px-4 py-3 text-center font-mono text-xs text-[#6B7570]">
+                  Showing top 12 of {walletData.tokens.length} holdings sorted by USD value
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
     </section>
   );
 }
