@@ -58,11 +58,9 @@ function actionErrorResponse(error: unknown): NextResponse {
     return NextResponse.json(body, { status: 502, headers: ACTION_HEADERS });
   }
 
-  const message =
-    error instanceof Error && error.message
-      ? error.message
-      : "Unable to complete GeckoShield safety check.";
-  const body: ActionError = { message };
+  const body: ActionError = {
+    message: "Unable to complete GeckoShield safety check.",
+  };
   return NextResponse.json(body, { status: 500, headers: ACTION_HEADERS });
 }
 

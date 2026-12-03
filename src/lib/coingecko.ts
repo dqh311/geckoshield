@@ -48,6 +48,18 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function parseHttpsUrl(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 function parseNonNegativeDecimal(raw: unknown): number | null {
   if (typeof raw === "number") {
     return Number.isFinite(raw) && raw >= 0 ? raw : null;
@@ -319,10 +331,7 @@ async function fetchOnchainTokenInfo(
       typeof attrs.symbol === "string" && attrs.symbol.trim()
         ? attrs.symbol.trim()
         : null,
-    imageUrl:
-      typeof attrs.image_url === "string" && attrs.image_url.trim()
-        ? attrs.image_url.trim()
-        : null,
+    imageUrl: parseHttpsUrl(attrs.image_url),
     priceUsd: parseNonNegativeDecimal(attrs.price_usd),
     volume24hUsd: volumeObj ? parseNonNegativeDecimal(volumeObj.h24) : null,
   };
@@ -626,12 +635,17 @@ export async function fetchOnchainTopHolders(
   }
 }
 
+export const MAX_BATCH_MINTS = 100;
+
 export async function fetchBatchTokenPrices(
   mints: string[]
 ): Promise<Record<string, number | null>> {
   getApiKeyOrThrow();
 
-  const uniqueMints = Array.from(new Set(mints.map((m) => m.trim()).filter(Boolean)));
+  const uniqueMints = Array.from(new Set(mints.map((m) => m.trim()).filter(Boolean))).slice(
+    0,
+    MAX_BATCH_MINTS
+  );
   const prices: Record<string, number | null> = {};
   for (const mint of uniqueMints) {
     prices[mint] = null;

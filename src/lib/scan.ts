@@ -145,13 +145,11 @@ export function mapErrorToApiResponse(error: unknown): NextResponse {
     );
   }
 
-  const message =
-    error instanceof Error && error.message
-      ? error.message
-      : "Unexpected server error while processing your request.";
-
   return NextResponse.json(
-    { error: message, code: "INTERNAL_ERROR" },
+    {
+      error: "Unexpected server error while processing your request.",
+      code: "INTERNAL_ERROR",
+    },
     { status: 500 }
   );
 }

@@ -60,6 +60,11 @@ export function validateSolanaAddress(
   }
 
   const trimmed = raw.trim();
+  if (trimmed.length > 64) {
+    throw new InvalidAddressError(
+      `Invalid ${label}: address exceeds maximum Solana Base58 length.`
+    );
+  }
   try {
     const pubkey = new PublicKey(trimmed);
     // Reject non-canonical encodings that re-encode differently

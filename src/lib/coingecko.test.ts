@@ -1,7 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
-import { fetchOnchainTopHolders, fetchTokenMarketData } from "@/lib/coingecko";
-import { runTokenScan } from "@/lib/scan";
+import {
+  MAX_BATCH_MINTS,
+  fetchBatchTokenPrices,
+  fetchOnchainTopHolders,
+  fetchTokenMarketData,
+} from "@/lib/coingecko";
+import { mapErrorToApiResponse, runTokenScan } from "@/lib/scan";
+import { validateSolanaAddress } from "@/lib/solana";
 import { POST as actionsPost } from "@/app/api/actions/check/route";
 
 const WSOL_CANONICAL = "So11111111111111111111111111111111111111112";
@@ -545,5 +551,87 @@ describe("CoinGecko Onchain top_holders fallback", () => {
     expect(scan.onChain.top10HolderPct).toBe(19.88);
     expect(scan.onChain.topHolders).toHaveLength(2);
     expect(scan.assessment.verdict).toBe("SAFE");
+  });
+});
+
+describe("Security boundary regression tests", () => {
+  const originalFetch = globalThis.fetch;
+  const originalApiKey = process.env.COINGECKO_API_KEY;
+  const originalTier = process.env.COINGECKO_API_TIER;
+
+  beforeEach(() => {
+    process.env.COINGECKO_API_KEY = "test-cg-key";
+    process.env.COINGECKO_API_TIER = "pro";
+  });
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+    if (originalApiKey === undefined) {
+      delete process.env.COINGECKO_API_KEY;
+    } else {
+      process.env.COINGECKO_API_KEY = originalApiKey;
+    }
+    if (originalTier === undefined) {
+      delete process.env.COINGECKO_API_TIER;
+    } else {
+      process.env.COINGECKO_API_TIER = originalTier;
+    }
+  });
+
+  it("drops unsafe non-HTTPS image_url values from CoinGecko responses", async () => {
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url.includes("/simple/token_price/solana")) {
+        return jsonResponse({
+          [WSOL_CANONICAL]: { usd: 71.0, usd_24h_vol: 1000, usd_24h_change: 0 },
+        });
+      }
+      if (url.includes("/pools")) {
+        return jsonResponse({ data: [] }, 200);
+      }
+      return jsonResponse({
+        data: {
+          attributes: {
+            name: "Wrapped SOL",
+            symbol: "SOL",
+            image_url: "javascript:alert(1)",
+            price_usd: "71.0",
+            volume_usd: { h24: "1000" },
+          },
+        },
+      });
+    }) as typeof fetch;
+
+    const market = await fetchTokenMarketData(WSOL_CANONICAL);
+    expect(market).not.toBeNull();
+    expect(market?.imageUrl).toBeNull();
+  });
+
+  it("caps fetchBatchTokenPrices to MAX_BATCH_MINTS (2 upstream batches max)", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({})) as unknown as typeof fetch;
+    globalThis.fetch = fetchMock;
+
+    const manyMints = Array.from({ length: 140 }, (_, i) => `MintAddress${i}1111111111111111111111111111111`);
+    const result = await fetchBatchTokenPrices(manyMints);
+
+    expect(Object.keys(result)).toHaveLength(MAX_BATCH_MINTS);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("sanitizes unexpected internal errors instead of reflecting raw RPC/secret strings", async () => {
+    const res = mapErrorToApiResponse(
+      new Error("fetch failed for https://mainnet.helius-rpc.com/?api-key=secret123")
+    );
+    expect(res.status).toBe(500);
+    const body = (await res.json()) as { error: string; code: string };
+    expect(body.code).toBe("INTERNAL_ERROR");
+    expect(body.error).not.toContain("secret123");
+    expect(body.error).not.toContain("helius");
+  });
+
+  it("rejects oversized address inputs before Base58 decoding", () => {
+    expect(() => validateSolanaAddress("1".repeat(128), "Solana token mint address")).toThrow(
+      /exceeds maximum/i
+    );
   });
 });
